@@ -168,7 +168,7 @@ for(const[id,k]of[["nit","ShiftLeft"],["brk","ArrowDown"],["drf","KeyX"],["lf","
  b.onpointermove=e=>{if(!editing||!b.hasPointerCapture(e.pointerId))return;const c=v=>Math.max(7,Math.min(93,v));(save.ctl||(save.ctl={}))[id]=[c(e.clientX/innerWidth*100),c(e.clientY/innerHeight*100)];layout()};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{keys[k]=0;b.style.filter=""}}
 oncontextmenu=e=>e.preventDefault();
-const el=R.domElement;el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);touch=e.clientX<innerWidth/2?-1:1};el.onpointerup=el.onpointercancel=()=>touch=0;
+const el=R.domElement;onblur=()=>{keys={}};
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}onresize=size;size();lobby();reset();
 let last=0;R.setAnimationLoop(now=>{const rdt=Math.min((now-last)/1000,.05)||0;last=now;slow-=rdt;const dt=slow>0?rdt*.18:rdt;t0+=dt;let boost=false,drift=false;
  const paused=on&&phone&&innerHeight>innerWidth;$("rot").hidden=!paused;if(paused){if(gain)gain.gain.value=0;return}
@@ -180,7 +180,7 @@ let last=0;R.setAnimationLoop(now=>{const rdt=Math.min((now-last)/1000,.05)||0;l
   const steer=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)||touch;
   const p=dist%600,curve=dist>250&&(p>400||p<140)?(Math.floor((dist+200)/600)%2?.0016:-.0016):0;bend.value+=(curve-bend.value)*dt*1.2;
   drift=!!(keys.KeyX&&steer&&v>30);
-  x=Math.max(-5,Math.min(5,x+(steer*(drift?14:11)-bend.value*1800)*dt));me.rotation.y+=((drift?-steer*.5:-steer*.1)-me.rotation.y)*Math.min(1,dt*7);me.rotation.z=steer*(drift?.06:.025);
+  x=Math.max(-5,Math.min(5,x+steer*(drift?14:11)*dt));me.rotation.y+=((drift?-steer*.5:-steer*.1)-me.rotation.y)*Math.min(1,dt*7);me.rotation.z=steer*(drift?.06:.025);
   if(drift){const bonus=Math.abs(bend.value)>.0005?3:1;score+=40*bonus*dt;nitro=Math.min(1,nitro+.12*bonus*dt);for(const s of[-1,1])puff(x+s*.9,.3,1.8,"#e8e8e8",2);$("pop").textContent=bonus>1?"Curve drift x3":"Drift";popT=.3}
   for(const c of coins){c.position.z+=v*dt;c.rotation.z+=dt*4;if(Math.abs(c.position.x-x)<1.7&&Math.abs(c.position.z)<2.6){got+=10;c.position.z=99;$("pop").textContent="+10 coins";popT=.6}if(c.position.z>15)c.position.set([-4,0,4][Math.random()*3|0],1,c.position.z-rnd(230,300))}
   const step=v*dt;dist+=step;score+=step*(boost?2:1);const kmh=v*3.6|0;top1=Math.max(top1,kmh);
